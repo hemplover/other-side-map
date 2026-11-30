@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0d10">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Where Would You Land?</title>
+<meta name="description" content="Tap or search any place and see where you would land if everyone on Earth moved to the exact opposite side of the planet, and who would move into your home.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Where would you land on the other side of the Earth?">
+<meta property="og:description" content="Move everyone to the exact opposite side of the planet. Tap your home and see where you land, and who moves in.">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="viewer/leaflet/leaflet.css">
+<link rel="stylesheet" href="viewer/style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Where would you land?</h1>
+  <div class="row">
+    <div class="search">
+      <label class="sr" for="q">Search a city</label>
+      <input id="q" type="search" placeholder="Search your city" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="results" aria-autocomplete="list">
+      <ul id="results" class="results" role="listbox" hidden></ul>
+    </div>
+    <button id="locate" class="btn icon" type="button" title="Where I am" aria-label="Where I am" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+    <button id="info" class="btn icon" type="button" title="What is this?" aria-label="What is this?" aria-controls="about">?</button>
+  </div>
+  <p id="hint" class="hint">Tap the map, search a city, or use where you are.</p>
+</header>
+
+<main id="map" aria-label="World map"></main>
+
+<div id="inset" class="inset" hidden>
+  <div id="insetMap" aria-hidden="true"></div>
+  <button id="insetBtn" class="insetLabel" type="button">Your home</button>
+</div>
+
+<div id="status" class="status" role="status">Loading the map (about 1 MB)...</div>
+
+<div class="toggle" role="group" aria-label="Lights on the map">
+  <span class="tlabel">Lights:</span>
+  <button id="lightsToday" class="seg on" type="button" aria-pressed="true" title="Lights where people live today">Today</button>
+  <button id="lightsFlip" class="seg" type="button" aria-pressed="false" title="Lights where people land after the flip">After the flip</button>
+</div>
+
+<section id="card" class="card" aria-live="polite">
+  <button id="cardClose" class="btn close" type="button" aria-label="Close" hidden>&times;</button>
+  <div id="cardBody">
+    <h2>Move everyone on Earth to the exact opposite side of the planet.</h2>
+    <p>Draw a straight line from your home, through the centre of the Earth, and out the other side. That's where you land.
+      Only people move: your house stays, and whoever lived at your opposite point moves into it.</p>
+    <div class="strip">
+      <div><b>Almost 4 in 5</b> of us land in the sea.</div>
+      <div><b>More than 900 million</b> land in Argentina, a country of about 45 million.</div>
+    </div>
+    <p class="small">Tap the map or search your city to see your own spot. This is a map experiment, not a census.</p>
+  </div>
+</section>
+
+<section id="about" class="about" hidden aria-labelledby="aboutTitle">
+  <div class="aboutInner">
+    <button id="aboutClose" class="btn close" type="button" aria-label="Close">&times;</button>
+    <h2 id="aboutTitle">What is this?</h2>
+    <p>A map experiment from the Nils Explains video about moving every person on Earth to the exact opposite side of the
+      planet at the same moment. Each person goes to their opposite point (the antipode): the place a straight line from
+      their home through the centre of the Earth comes out. Only people move. Houses, streets and cities stay where they are.</p>
+    <h3>The film's main numbers</h3>
+    <ul>
+      <li>Almost four in five people land in the sea (79.1 to 79.3% on three population maps).</li>
+      <li>More than 900 million land in Argentina (907 to 924 million), almost all of them from China. Argentina has about 45 million people today.</li>
+    </ul>
+    <h3>How the page works out your spot</h3>
+    <ul>
+      <li><b>Land or sea, and which country or sea:</b> a grid of 0.05&deg; squares (about 5 km), drawn from Natural Earth
+        countries minus lakes, and the IHO "Limits of Oceans and Seas" (1953) for sea names. Within a few km of a coast
+        it can be wrong.</li>
+      <li><b>Distance to land:</b> to the nearest point of a coast or border, with points every ~10 km and every island kept.
+        So it can be a few km off.</li>
+      <li><b>Who moves into your home:</b> the people who lived, in 2020, in the 0.25&deg; square (about 28 km by up to
+        28 km) around your opposite point. The square is the film's own grid, so the page and the film agree. It is a
+        model of where people live, not a head count.</li>
+      <li><b>The gold shapes:</b> your country (and your city, if you picked a place inside a city of 100,000+ people),
+        moved to the other side. They come out mirrored: north becomes south.</li>
+      <li><b>Nearest town:</b> the nearest town of 15,000 or more people (GeoNames), up to 250 km away.</li>
+      <li>The map on screen is simplified: a coast can look a little off at high zoom.</li>
+    </ul>
+    <h3>Your location</h3>
+    <p>"Where I am" asks your browser for your location only when you press it. Everything is worked out inside this
+      page: nothing is sent anywhere. The page loads nothing from other sites and sets no cookies.</p>
+    <h3>Sources and licences</h3>
+    <ul class="credits">
+      <li>People: GHSL GHS-POP 2020 (European Commission, Joint Research Centre), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The film's headline numbers were also checked on WorldPop and GPW.</li>
+      <li>City outlines: GHSL Urban Centre Database R2024A (JRC), CC BY 4.0.</li>
+      <li>Countries, coasts and lakes: <a href="https://www.naturalearthdata.com">Natural Earth</a> 1:10m (public domain). Country names follow Natural Earth and take no position on any border dispute.</li>
+      <li>Sea names: IHO "Limits of Oceans and Seas" (1953), via the European Environment Agency.</li>
+      <li>City search and towns: <a href="https://www.geonames.org">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (places over 15,000 people).</li>
+      <li>Map drawing: <a href="https://leafletjs.com">Leaflet</a> 1.9.4 (<a href="viewer/leaflet/LICENSE">BSD-2-Clause</a>).</li>
+      <li>Method and files: <a href="README.txt">README.txt</a>.</li>
+    </ul>
+  </div>
+</section>
+
+<script src="viewer/leaflet/leaflet.js"></script>
+<script src="viewer/lookup.js"></script>
+<script src="viewer/app.js"></script>
+</body>
+</html>
